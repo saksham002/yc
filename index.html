@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<!--
+  Lattice Robotics — landing page.
+  Self-contained: no CDNs, no external fonts, no trackers. Deploy with:
+      surge . lattice.surge.sh
+  Media lives in ./videos/ (10 mp4s, ~13 MB total).
+
+  BEFORE PUBLISHING, search for "EDIT:" and fill in:
+    - contact email
+    - any links (paper / demo booking) you want live
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lattice Robotics — the judgment layer for robots</title>
+<meta name="description" content="Lattice is a drop-in layer that scores every move a robot is about to make, so robots remember long jobs, take direction, and get better the longer they run.">
+<style>
+  :root {
+    color-scheme: dark;
+    --bg:          #0a0b0e;
+    --surface-1:   #14161c;
+    --surface-2:   #191c24;
+    --border:      #262a34;
+    --border-soft: #1e222b;
+    --text:        #eef1f5;
+    --text-2:      #a4adbb;
+    --text-3:      #6f7885;
+    --accent:      #35c48f;
+    --accent-dim:  #199e70;
+    --series-base: #3987e5;
+    --series-ours: #199e70;
+    --maxw: 1080px;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 17px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: var(--maxw); margin: 0 auto; padding: 0 24px; }
+  .narrow { max-width: 760px; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  h1, h2, h3 { line-height: 1.15; letter-spacing: -0.022em; margin: 0; font-weight: 640; }
+  p { margin: 0 0 18px; }
+
+  .eyebrow {
+    font-size: 0.72rem; font-weight: 700; letter-spacing: 0.14em;
+    text-transform: uppercase; color: var(--accent); margin: 0 0 20px;
+  }
+
+  /* ---------- nav ---------- */
+  nav {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(10,11,14,0.82);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border-soft);
+  }
+  nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 62px; }
+  .mark { display: flex; align-items: center; gap: 10px; font-weight: 660; letter-spacing: -0.01em; color: var(--text); }
+  .mark:hover { text-decoration: none; }
+  .glyph { width: 20px; height: 20px; flex: none; }
+  .navlinks { display: flex; gap: 26px; font-size: 0.92rem; }
+  .navlinks a { color: var(--text-2); }
+  .navlinks a:hover { color: var(--text); text-decoration: none; }
+  @media (max-width: 720px) { .navlinks { display: none; } }
+
+  /* ---------- hero ---------- */
+  .hero { position: relative; overflow: hidden; padding: 92px 0 76px; border-bottom: 1px solid var(--border-soft); }
+  .hero::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background-image:
+      linear-gradient(var(--border-soft) 1px, transparent 1px),
+      linear-gradient(90deg, var(--border-soft) 1px, transparent 1px);
+    background-size: 56px 56px;
+    -webkit-mask-image: radial-gradient(ellipse 78% 62% at 50% 34%, #000 0%, transparent 100%);
+    mask-image: radial-gradient(ellipse 78% 62% at 50% 34%, #000 0%, transparent 100%);
+    opacity: 0.75;
+  }
+  .hero .wrap { position: relative; }
+  .hero h1 { font-size: clamp(2.35rem, 5.6vw, 3.85rem); font-weight: 680; max-width: 17ch; }
+  .hero .lede { font-size: clamp(1.06rem, 2vw, 1.24rem); color: var(--text-2); max-width: 60ch; margin: 26px 0 34px; }
+  .hero .lede strong { color: var(--text); font-weight: 600; }
+  .cta { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
+  .btn {
+    display: inline-block; padding: 12px 24px; border-radius: 8px;
+    font-size: 0.96rem; font-weight: 600; letter-spacing: -0.005em;
+  }
+  .btn-primary { background: var(--accent); color: #06120d; }
+  .btn-primary:hover { background: #46d59f; text-decoration: none; }
+  .btn-ghost { border: 1px solid var(--border); color: var(--text); }
+  .btn-ghost:hover { border-color: var(--text-3); text-decoration: none; }
+
+  .stats {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px;
+    background: var(--border-soft); border: 1px solid var(--border-soft);
+    border-radius: 12px; overflow: hidden; margin-top: 56px;
+  }
+  .stat { background: var(--bg); padding: 22px 24px; }
+  .stat .n { font-size: 1.85rem; font-weight: 680; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+  .stat .n .unit { font-size: 1.05rem; font-weight: 600; color: var(--text-2); margin-left: 2px; }
+  .stat .l { font-size: 0.88rem; color: var(--text-3); margin-top: 2px; line-height: 1.45; }
+  @media (max-width: 720px) { .stats { grid-template-columns: 1fr; } }
+
+  /* ---------- sections ---------- */
+  section { padding: 84px 0; border-bottom: 1px solid var(--border-soft); }
+  section h2 { font-size: clamp(1.65rem, 3.4vw, 2.15rem); max-width: 20ch; }
+  section .sub { color: var(--text-2); font-size: 1.05rem; max-width: 62ch; margin: 18px 0 0; }
+  .sechead { margin-bottom: 48px; }
+
+  /* ---------- problem cards ---------- */
+  .cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+  @media (max-width: 800px) { .cards { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--surface-1); border: 1px solid var(--border-soft);
+    border-radius: 12px; padding: 26px 26px 22px;
+  }
+  .card .num {
+    font-size: 0.72rem; font-weight: 700; letter-spacing: 0.1em;
+    color: var(--text-3); font-variant-numeric: tabular-nums;
+  }
+  .card h3 { font-size: 1.13rem; margin: 10px 0 10px; }
+  .card p { color: var(--text-2); font-size: 0.97rem; margin: 0; }
+
+  /* ---------- how it works ---------- */
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-bottom: 56px; }
+  @media (max-width: 860px) { .steps { grid-template-columns: 1fr; } }
+  .step {
+    background: linear-gradient(180deg, var(--surface-2), var(--surface-1));
+    border: 1px solid var(--border); border-radius: 12px; padding: 26px;
+  }
+  .step .idx {
+    width: 27px; height: 27px; border-radius: 7px;
+    background: rgba(53,196,143,0.13); border: 1px solid rgba(53,196,143,0.28);
+    color: var(--accent); font-size: 0.82rem; font-weight: 700;
+    display: flex; align-items: center; justify-content: center; margin-bottom: 15px;
+  }
+  .step h3 { font-size: 1.04rem; margin-bottom: 9px; }
+  .step p { color: var(--text-2); font-size: 0.95rem; margin: 0; }
+
+  .quote {
+    border-left: 2px solid var(--accent); padding: 4px 0 4px 22px;
+    font-size: 1.12rem; color: var(--text); max-width: 64ch; margin: 0 0 56px;
+  }
+
+  .solves { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0 44px; }
+  @media (max-width: 800px) { .solves { grid-template-columns: 1fr; gap: 0; } }
+  .solve { padding: 24px 0; border-top: 1px solid var(--border-soft); }
+  .solve h3 { font-size: 1.02rem; display: flex; align-items: baseline; gap: 10px; }
+  .solve h3 .tag {
+    font-size: 0.66rem; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase;
+    padding: 3px 8px; border-radius: 5px; white-space: nowrap;
+  }
+  .tag.shipped { color: var(--accent); background: rgba(53,196,143,0.12); border: 1px solid rgba(53,196,143,0.26); }
+  .tag.building { color: #d9a441; background: rgba(217,164,65,0.11); border: 1px solid rgba(217,164,65,0.26); }
+  .solve p { color: var(--text-2); font-size: 0.96rem; margin: 10px 0 0; }
+
+  /* ---------- results chart ---------- */
+  .legend { display: flex; gap: 22px; align-items: center; margin-bottom: 26px; font-size: 0.9rem; color: var(--text-2); }
+  .legend span { display: flex; align-items: center; gap: 8px; }
+  .swatch { width: 11px; height: 11px; border-radius: 3px; flex: none; }
+  .chart { display: grid; gap: 22px; }
+  .row { display: grid; grid-template-columns: 210px 1fr 74px; gap: 20px; align-items: center; }
+  @media (max-width: 760px) {
+    .row { grid-template-columns: 1fr; gap: 8px; }
+    .row .delta { text-align: left; }
+  }
+  .row .name { font-size: 0.95rem; font-weight: 560; }
+  .row .name .where { display: block; font-size: 0.78rem; color: var(--text-3); font-weight: 400; margin-top: 1px; }
+  .bars { display: grid; gap: 2px; }
+  .bar { display: flex; align-items: center; gap: 9px; }
+  .bar .fill { height: 15px; border-radius: 0 4px 4px 0; min-width: 3px; }
+  .bar .val { font-size: 0.83rem; color: var(--text-2); font-variant-numeric: tabular-nums; }
+  .bar.ours .val { color: var(--text); font-weight: 620; }
+  .row .delta {
+    text-align: right; font-size: 0.95rem; font-weight: 650;
+    color: var(--accent); font-variant-numeric: tabular-nums;
+  }
+  .axis-note { font-size: 0.83rem; color: var(--text-3); margin-top: 26px; }
+
+  .flywheel {
+    margin-top: 52px; background: var(--surface-1);
+    border: 1px solid var(--border); border-radius: 12px; padding: 30px 32px;
+  }
+  .flywheel h3 { font-size: 1.12rem; margin-bottom: 14px; }
+  .fw-rows { display: grid; gap: 10px; margin: 20px 0 16px; }
+  .fw-row { display: grid; grid-template-columns: 250px 1fr 54px; gap: 16px; align-items: center; font-size: 0.92rem; }
+  @media (max-width: 700px) { .fw-row { grid-template-columns: 1fr; gap: 4px; } }
+  .fw-row .fill { height: 13px; border-radius: 0 4px 4px 0; }
+  .fw-row .v { font-variant-numeric: tabular-nums; color: var(--text-2); text-align: right; }
+  @media (max-width: 700px) { .fw-row .v { text-align: left; } }
+  .flywheel p { color: var(--text-2); font-size: 0.96rem; margin: 0; }
+
+  details.table-view { margin-top: 22px; }
+  details.table-view summary { cursor: pointer; font-size: 0.88rem; color: var(--text-3); }
+  details.table-view summary:hover { color: var(--text-2); }
+  table { width: 100%; border-collapse: collapse; font-size: 0.9rem; margin-top: 16px; }
+  th, td { padding: 9px 12px; border-bottom: 1px solid var(--border-soft); text-align: left; }
+  th { color: var(--text-3); font-weight: 600; font-size: 0.82rem; }
+  td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+
+  /* ---------- videos ---------- */
+  .vgrid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+  @media (max-width: 760px) { .vgrid { grid-template-columns: 1fr; } }
+  .vgroup { margin-bottom: 44px; }
+  .vgroup > h3 { font-size: 1.06rem; margin-bottom: 6px; }
+  .vgroup > .vnote { color: var(--text-3); font-size: 0.89rem; margin: 0 0 18px; }
+  .vcard { background: var(--surface-1); border: 1px solid var(--border-soft); border-radius: 11px; padding: 12px; }
+  .vcard .vlabel {
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 0.88rem; font-weight: 580; margin: 0 2px 10px;
+  }
+  .vcard .vlabel .speed {
+    font-size: 0.7rem; font-weight: 600; color: var(--text-3);
+    border: 1px solid var(--border); border-radius: 999px; padding: 1px 8px;
+  }
+  .vcard video { width: 100%; display: block; border-radius: 7px; background: #000; }
+  .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 7px; vertical-align: 1px; }
+
+  /* ---------- why now ---------- */
+  .why { display: grid; grid-template-columns: repeat(3, 1fr); gap: 34px; }
+  @media (max-width: 860px) { .why { grid-template-columns: 1fr; gap: 26px; } }
+  .why h3 { font-size: 1rem; margin-bottom: 9px; }
+  .why p { color: var(--text-2); font-size: 0.95rem; margin: 0; }
+
+  /* ---------- team ---------- */
+  .team { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+  @media (max-width: 860px) { .team { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 480px) { .team { grid-template-columns: 1fr; } }
+  .person {
+    background: var(--surface-1); border: 1px solid var(--border-soft);
+    border-radius: 11px; padding: 22px;
+  }
+  .person .nm { font-weight: 620; font-size: 1rem; }
+  .person .rl { color: var(--text-3); font-size: 0.87rem; margin-top: 4px; }
+
+  /* ---------- contact ---------- */
+  .contact { text-align: center; padding: 92px 0; }
+  .contact h2 { margin: 0 auto; max-width: 22ch; }
+  .contact .sub { margin: 18px auto 32px; }
+  .contact .cta { justify-content: center; }
+
+  footer { padding: 34px 0 60px; color: var(--text-3); font-size: 0.86rem; }
+  footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a class="mark" href="#top">
+      <svg class="glyph" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M12 2 22 7.5v9L12 22 2 16.5v-9L12 2Z" stroke="#35c48f" stroke-width="1.6" stroke-linejoin="round"/>
+        <path d="M2 7.5 12 13l10-5.5M12 13v9" stroke="#35c48f" stroke-width="1.6" stroke-linejoin="round" opacity="0.55"/>
+      </svg>
+      Lattice Robotics
+    </a>
+    <div class="navlinks">
+      <a href="#problem">Problem</a>
+      <a href="#how">How it works</a>
+      <a href="#results">Results</a>
+      <a href="#demos">Demos</a>
+      <a href="#team">Team</a>
+    </div>
+  </div>
+</nav>
+
+<div id="top" class="hero">
+  <div class="wrap">
+    <p class="eyebrow">Lattice Robotics</p>
+    <h1>Robots can propose the right move. They can't pick it.</h1>
+    <p class="lede">
+      Every modern robot model is a guesser: ask it what to do next and it will happily
+      offer eight different answers, one of which is right. Nothing in the system knows which.
+      <strong>Lattice is the layer that knows</strong> — a single model that watches the cameras,
+      tracks where the robot is in the job, and scores each candidate move before the arm commits.
+      It drops onto robots and policies you already have.
+    </p>
+    <div class="cta">
+      <!-- EDIT: swap in the address you want investors and customers to use -->
+      <a class="btn btn-primary" href="mailto:sakshamsingh2002@gmail.com">Talk to us</a>
+      <a class="btn btn-ghost" href="#results">See the results</a>
+    </div>
+
+    <div class="stats">
+      <div class="stat">
+        <div class="n">6<span class="unit"> / 6</span></div>
+        <div class="l">tasks improved, in simulation and on real hardware</div>
+      </div>
+      <div class="stat">
+        <div class="n">+20.8<span class="unit"> pts</span></div>
+        <div class="l">success rate on our hardest real-world task, no policy retraining</div>
+      </div>
+      <div class="stat">
+        <div class="n">131</div>
+        <div class="l">tasks and 3 robot bodies in one pretrained model</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<section id="problem">
+  <div class="wrap">
+    <div class="sechead">
+      <p class="eyebrow">The problem</p>
+      <h2>Robotics has a demo-to-deployment gap, and it's the same four things every time.</h2>
+      <p class="sub">
+        Robot foundation models have gotten remarkably good in the last two years. They still
+        fall over the moment a job gets long, a scene gets unfamiliar, or a customer wants
+        something done differently. Four failures explain almost all of it.
+      </p>
+    </div>
+
+    <div class="cards">
+      <div class="card">
+        <div class="num">01</div>
+        <h3>No memory</h3>
+        <p>
+          Today's robots act on the last fraction of a second of camera feed. Four minutes into
+          a ten-step job they have no idea which steps they've already done, which they botched,
+          or what comes next. Anything longer than a grab-and-place quietly falls apart.
+        </p>
+      </div>
+      <div class="card">
+        <div class="num">02</div>
+        <h3>No steering</h3>
+        <p>
+          When a robot is about to do the wrong thing, there is no dial to turn. You cannot tell
+          it "be gentler with the lid" or "always check the left side first." You can only collect
+          more demonstrations, retrain for days, and hope. Customers experience this as a product
+          that never quite does what they asked.
+        </p>
+      </div>
+      <div class="card">
+        <div class="num">03</div>
+        <h3>No real generalization</h3>
+        <p>
+          Move the table, change the lighting, swap a mug for a taller mug, and performance falls
+          off a cliff — on the same task the robot did perfectly yesterday. Every new site becomes
+          a new data-collection project, which is why robot deployments don't scale like software.
+        </p>
+      </div>
+      <div class="card">
+        <div class="num">04</div>
+        <h3>No learning from experience</h3>
+        <p>
+          A fleet of a hundred robots running for a year is no better on day 365 than on day one.
+          Every hour of real operation — every near-miss, every recovery, every failure — is thrown
+          away, because the only training signal these systems accept is a clean human demonstration.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="how">
+  <div class="wrap">
+    <div class="sechead">
+      <p class="eyebrow">How it works</p>
+      <h2>We didn't build a better guesser. We built the judge.</h2>
+      <p class="sub">
+        A robot policy is a generative model — it samples possible next moves, the same way a
+        language model samples possible next sentences. Usually one of those samples is good.
+        The failure is in selection, not imagination. So we trained the missing half.
+      </p>
+    </div>
+
+    <div class="steps">
+      <div class="step">
+        <div class="idx">1</div>
+        <h3>The robot proposes</h3>
+        <p>
+          Your existing policy — ours, yours, or an open model — samples a handful of candidate
+          moves for the next second. This costs almost nothing; it's what the model already does
+          internally.
+        </p>
+      </div>
+      <div class="step">
+        <div class="idx">2</div>
+        <h3>Lattice judges</h3>
+        <p>
+          Our model looks at the same cameras, states in plain language what the robot should be
+          doing right now — "hook the left sleeve onto the hanger" — and scores every candidate on
+          whether it actually makes progress on that step.
+        </p>
+      </div>
+      <div class="step">
+        <div class="idx">3</div>
+        <h3>The best move wins</h3>
+        <p>
+          The arm executes the highest-scoring candidate. Your policy is never retrained, never
+          fine-tuned, never touched. Lattice is a layer, not a replacement.
+        </p>
+      </div>
+    </div>
+
+    <p class="quote">
+      The reason this works is a change in what the model is asked to predict. Instead of guessing
+      whether a move eventually leads to finishing a ten-minute job — a question almost nothing can
+      answer — Lattice asks whether it makes progress on the step in front of it right now. Short
+      questions have learnable answers. Chained together, they cover the long job.
+    </p>
+
+    <div class="solves">
+      <div class="solve">
+        <h3>Memory <span class="tag shipped">Working today</span></h3>
+        <p>
+          Naming the current step, continuously, is a running record of where the robot is in the
+          job. It knows a step is finished, knows when one was botched, and knows what the next one
+          is — on tasks running minutes, not seconds.
+        </p>
+      </div>
+      <div class="solve">
+        <h3>Steerability <span class="tag shipped">Working today</span></h3>
+        <p>
+          The score is the steering wheel. Change what scores well and the robot's behavior changes
+          the same day, with no retraining of the underlying policy. This is the difference between
+          a product you can support and one you can only ship.
+        </p>
+      </div>
+      <div class="solve">
+        <h3>Generalization <span class="tag shipped">Working today</span></h3>
+        <p>
+          Judging "is this making progress" transfers far better than copying motions. We pretrained
+          one model across 131 tasks, three different robot bodies and 40,000 demonstrations — and on
+          tasks it had never seen, it still broke them into the right steps and scored them sensibly.
+        </p>
+      </div>
+      <div class="solve">
+        <h3>Fleet learning <span class="tag building">Building now</span></h3>
+        <p>
+          Unlike imitation learning, our method learns from the robot's own messy attempts, not just
+          clean human demos — and in our tests the biggest gains came exactly where the data was
+          imperfect autonomous rollouts. The product we're building closes that loop across a whole
+          fleet: robots run, the judge gets sharper, every robot improves.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="results">
+  <div class="wrap">
+    <div class="sechead">
+      <p class="eyebrow">Results</p>
+      <h2>Six tasks. Six improvements. Same robot, same policy, Lattice on top.</h2>
+      <p class="sub">
+        We took a state-of-the-art open robot foundation model, measured its success rate, then
+        put Lattice in front of it and measured again. Nothing else changed. Five tasks in
+        simulation, one on real bimanual hardware.
+      </p>
+    </div>
+
+    <div class="legend">
+      <span><i class="swatch" style="background:var(--series-base)"></i> Base policy alone</span>
+      <span><i class="swatch" style="background:var(--series-ours)"></i> With Lattice</span>
+    </div>
+
+    <div class="chart">
+      <div class="row">
+        <div class="name">Hang a shirt on a hanger <span class="where">Real hardware · bimanual</span></div>
+        <div class="bars">
+          <div class="bar"><div class="fill" style="width:41.7%;background:var(--series-base)"></div><span class="val">41.7%</span></div>
+          <div class="bar ours"><div class="fill" style="width:62.5%;background:var(--series-ours)"></div><span class="val">62.5%</span></div>
+        </div>
+        <div class="delta">+20.8</div>
+      </div>
+      <div class="row">
+        <div class="name">Close a blender lid <span class="where">Simulation · precision</span></div>
+        <div class="bars">
+          <div class="bar"><div class="fill" style="width:38%;background:var(--series-base)"></div><span class="val">38%</span></div>
+          <div class="bar ours"><div class="fill" style="width:52%;background:var(--series-ours)"></div><span class="val">52%</span></div>
+        </div>
+        <div class="delta">+14</div>
+      </div>
+      <div class="row">
+        <div class="name">Prepare coffee <span class="where">Simulation · multi-step</span></div>
+        <div class="bars">
+          <div class="bar"><div class="fill" style="width:51%;background:var(--series-base)"></div><span class="val">51%</span></div>
+          <div class="bar ours"><div class="fill" style="width:63%;background:var(--series-ours)"></div><span class="val">63%</span></div>
+        </div>
+        <div class="delta">+12</div>
+      </div>
+      <div class="row">
+        <div class="name">Two-arm assembly <span class="where">Simulation · long-horizon</span></div>
+        <div class="bars">
+          <div class="bar"><div class="fill" style="width:73%;background:var(--series-base)"></div><span class="val">73%</span></div>
+          <div class="bar ours"><div class="fill" style="width:84%;background:var(--series-ours)"></div><span class="val">84%</span></div>
+        </div>
+        <div class="delta">+11</div>
+      </div>
+      <div class="row">
+        <div class="name">Weigh ingredients <span class="where">Simulation · multi-step</span></div>
+        <div class="bars">
+          <div class="bar"><div class="fill" style="width:69%;background:var(--series-base)"></div><span class="val">69%</span></div>
+          <div class="bar ours"><div class="fill" style="width:75%;background:var(--series-ours)"></div><span class="val">75%</span></div>
+        </div>
+        <div class="delta">+6</div>
+      </div>
+      <div class="row">
+        <div class="name">Open a cabinet <span class="where">Simulation · near-saturated</span></div>
+        <div class="bars">
+          <div class="bar"><div class="fill" style="width:93%;background:var(--series-base)"></div><span class="val">93%</span></div>
+          <div class="bar ours"><div class="fill" style="width:97%;background:var(--series-ours)"></div><span class="val">97%</span></div>
+        </div>
+        <div class="delta">+4</div>
+      </div>
+    </div>
+
+    <p class="axis-note">Bars are success rate across evaluation episodes. Higher is better.</p>
+
+    <details class="table-view">
+      <summary>View as table</summary>
+      <table>
+        <thead>
+          <tr><th>Task</th><th>Setting</th><th class="n">Base policy</th><th class="n">With Lattice</th><th class="n">Change</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Hang a shirt on a hanger</td><td>Real hardware</td><td class="n">41.7%</td><td class="n">62.5%</td><td class="n">+20.8</td></tr>
+          <tr><td>Close a blender lid</td><td>Simulation</td><td class="n">38%</td><td class="n">52%</td><td class="n">+14</td></tr>
+          <tr><td>Prepare coffee</td><td>Simulation</td><td class="n">51%</td><td class="n">63%</td><td class="n">+12</td></tr>
+          <tr><td>Two-arm assembly</td><td>Simulation</td><td class="n">73%</td><td class="n">84%</td><td class="n">+11</td></tr>
+          <tr><td>Weigh ingredients</td><td>Simulation</td><td class="n">69%</td><td class="n">75%</td><td class="n">+6</td></tr>
+          <tr><td>Open a cabinet</td><td>Simulation</td><td class="n">93%</td><td class="n">97%</td><td class="n">+4</td></tr>
+        </tbody>
+      </table>
+    </details>
+
+    <div class="flywheel">
+      <h3>The part that compounds</h3>
+      <p>
+        We ran the shirt-hanging task twice: once with a judge trained only on that task, and once
+        with our general judge — pretrained across 131 tasks and three robot bodies — then adapted
+        to it. Same task data, same recipe. Breadth won by a wide margin.
+      </p>
+      <div class="fw-rows">
+        <div class="fw-row">
+          <span>No judge (base policy)</span>
+          <div class="fill" style="width:41.7%;background:var(--series-base)"></div>
+          <span class="v">41.7%</span>
+        </div>
+        <div class="fw-row">
+          <span>Judge trained on this task only</span>
+          <div class="fill" style="width:54.2%;background:var(--series-base)"></div>
+          <span class="v">54.2%</span>
+        </div>
+        <div class="fw-row">
+          <span>Lattice general judge, adapted</span>
+          <div class="fill" style="width:62.5%;background:var(--series-ours)"></div>
+          <span class="v">62.5%</span>
+        </div>
+      </div>
+      <p>
+        That gap is the whole business. Every robot, task and site we touch makes the judge better
+        at the next one — so the product improves for every customer at once, and a competitor
+        starting from zero cannot buy their way past it.
+      </p>
+    </div>
+  </div>
+</section>
+
+<section id="demos">
+  <div class="wrap">
+    <div class="sechead">
+      <p class="eyebrow">Demos</p>
+      <h2>The same policy, with and without us.</h2>
+      <p class="sub">
+        In each pair below, the robot, the task and the underlying model are identical. The only
+        difference is whether Lattice is choosing among the moves it proposes.
+      </p>
+    </div>
+
+    <div class="vgroup">
+      <h3>Real hardware — hanging a shirt</h3>
+      <p class="vnote">
+        Minute-long task: lift the hanger off the rod, feed it through both sleeves, hang it back.
+        Deformable cloth, two arms, no room for error.
+      </p>
+      <div class="vgrid">
+        <div class="vcard">
+          <div class="vlabel"><span><i class="dot" style="background:var(--series-base)"></i>Base policy</span><span class="speed">4× speed</span></div>
+          <video controls muted loop playsinline preload="metadata" src="videos/shirt_hang_base.mp4"></video>
+        </div>
+        <div class="vcard">
+          <div class="vlabel"><span><i class="dot" style="background:var(--series-ours)"></i>With Lattice</span><span class="speed">4× speed</span></div>
+          <video controls muted loop playsinline preload="metadata" src="videos/shirt_hang_seeq.mp4"></video>
+        </div>
+      </div>
+    </div>
+
+    <div class="vgroup">
+      <h3>Simulation — two-arm assembly</h3>
+      <p class="vnote">Under a centimetre of tolerance: the block does not go in unless the approach is right.</p>
+      <div class="vgrid">
+        <div class="vcard">
+          <div class="vlabel"><span><i class="dot" style="background:var(--series-base)"></i>Base policy</span><span class="speed">4× speed</span></div>
+          <video controls muted loop playsinline preload="metadata" src="videos/bimanual_assembly_base.mp4"></video>
+        </div>
+        <div class="vcard">
+          <div class="vlabel"><span><i class="dot" style="background:var(--series-ours)"></i>With Lattice</span><span class="speed">4× speed</span></div>
+          <video controls muted loop playsinline preload="metadata" src="videos/bimanual_assembly_seeq.mp4"></video>
+        </div>
+      </div>
+    </div>
+
+    <div class="vgroup">
+      <h3>Kitchen tasks</h3>
+      <p class="vnote">Base policy on the left of each clip fails; the Lattice-steered run on the right succeeds.</p>
+      <div class="vgrid">
+        <div class="vcard">
+          <div class="vlabel"><span>Prepare coffee</span><span class="speed">2× speed</span></div>
+          <video controls muted loop playsinline preload="metadata" src="videos/prepare_coffee.mp4"></video>
+        </div>
+        <div class="vcard">
+          <div class="vlabel"><span>Weigh ingredients</span><span class="speed">2× speed</span></div>
+          <video controls muted loop playsinline preload="metadata" src="videos/weigh_ingredients.mp4"></video>
+        </div>
+        <div class="vcard">
+          <div class="vlabel"><span>Close the blender lid</span><span class="speed">2× speed</span></div>
+          <video controls muted loop playsinline preload="metadata" src="videos/close_blender_lid.mp4"></video>
+        </div>
+        <div class="vcard">
+          <div class="vlabel"><span>Open the cabinet</span><span class="speed">2× speed</span></div>
+          <video controls muted loop playsinline preload="metadata" src="videos/open_cabinet.mp4"></video>
+        </div>
+      </div>
+    </div>
+
+    <div class="vgroup">
+      <h3>What the robot is thinking</h3>
+      <p class="vnote">
+        Lattice narrating the step it believes is active, frame by frame. On the right, a task it
+        was never trained on — it still breaks it into sensible steps.
+      </p>
+      <div class="vgrid">
+        <div class="vcard">
+          <div class="vlabel"><span>A task it knows</span></div>
+          <video controls muted loop playsinline preload="metadata" src="videos/pour_tea_subtask.mp4"></video>
+        </div>
+        <div class="vcard">
+          <div class="vlabel"><span>A task it has never seen</span></div>
+          <video controls muted loop playsinline preload="metadata" src="videos/ood_subtask.mp4"></video>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="whynow">
+  <div class="wrap">
+    <div class="sechead">
+      <p class="eyebrow">Why now</p>
+      <h2>This was not buildable two years ago.</h2>
+    </div>
+    <div class="why">
+      <div>
+        <h3>Robot policies finally got good enough to be worth judging</h3>
+        <p>
+          A judge is only useful if a good answer is somewhere in the candidate pile. Until robot
+          foundation models crossed that line, best-of-N selection had nothing to select.
+        </p>
+      </div>
+      <div>
+        <h3>Large, step-annotated robot datasets now exist</h3>
+        <p>
+          Training a judge that understands "what step am I on" needs data where the steps are
+          labelled at scale. Those datasets landed in the last year. We were early to build on them.
+        </p>
+      </div>
+      <div>
+        <h3>Vision-language models are cheap enough to run in the loop</h3>
+        <p>
+          Scoring candidate moves at control rate used to be unaffordable. It isn't anymore — which
+          turns a research idea into something that can sit on a production robot.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="team">
+  <div class="wrap">
+    <div class="sechead">
+      <p class="eyebrow">Team</p>
+      <h2>Four robot-learning researchers from Carnegie Mellon.</h2>
+      <p class="sub">
+        We built this as a research project at CMU's School of Computer Science, trained it at
+        scale on TPU pods, and ran it on real bimanual hardware. We're now building it into a
+        product.
+      </p>
+    </div>
+    <div class="team">
+      <div class="person"><div class="nm">Saksham Singh</div><div class="rl">School of Computer Science, CMU</div></div>
+      <div class="person"><div class="nm">Naman Kumar</div><div class="rl">School of Computer Science, CMU</div></div>
+      <div class="person"><div class="nm">Kshitiz</div><div class="rl">School of Computer Science, CMU</div></div>
+      <div class="person"><div class="nm">Bhavya Agrawalla</div><div class="rl">School of Computer Science, CMU</div></div>
+    </div>
+  </div>
+</section>
+
+<div class="contact">
+  <div class="wrap narrow">
+    <h2>If you build robots, we can make them finish the job.</h2>
+    <p class="sub">
+      We're looking for teams with hardware in the field and a long-horizon task that almost works.
+      Bring us your policy; we'll show you the delta on your own task.
+    </p>
+    <div class="cta">
+      <!-- EDIT: same address as the hero button -->
+      <a class="btn btn-primary" href="mailto:sakshamsingh2002@gmail.com">Get in touch</a>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Lattice Robotics</span>
+    <span>Pittsburgh, PA</span>
+  </div>
+</footer>
+
+</body>
+</html>
